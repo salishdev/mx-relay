@@ -9,6 +9,14 @@ Use MX Master 4 gestures and reverse vertical wheel scrolling on the Mac you con
 3. Allow MX Relay under **System Settings → Privacy & Security → Accessibility**. If needed, enable Input Monitoring too. Quit and reopen the app.
 4. Open **MX** in the menu bar to adjust gestures, pause filtering or enable launch at login.
 
+## Using both Macs
+
+Run version 0.2 on both Macs with **Automatic Handoff** enabled. Enable **Launch at Login** on each Mac if desired. After moving a receiver or switching Bluetooth connections, allow a second for the menu to refresh.
+
+MX Relay accepts events attributed to Apple's Universal Control process. For events without that attribution, it checks for a physical USB or Bluetooth mouse on the receiving Mac. With a mouse connected, it leaves those events alone. With no mouse detected, it handles matching events. If detection fails it passes unattributed events through unchanged.
+
+This fallback works best when a single receiver moves between Macs. A parked receiver or another mouse can keep filtering off. If the MX menu shows a local mouse while you are receiving input, disable **Automatic Handoff** on that Mac to restore the original always-on filtering. Conversely, a device that does not register as a physical mouse can still have its scrolling reversed. The MX menu shows the last vertical scroll source and whether it was reversed.
+
 ## Gestures
 
 Hold the thumb button and move the mouse. Universal Control forwards this button as Quartz button 6 on the tested MX Master 4. MX Relay reads the receiving Mac’s Mission Control arrow shortcuts and triggers one action per press.
@@ -28,7 +36,7 @@ If a shortcut fails, test it on the receiving keyboard. Restart MX Relay after c
 
 **Reverse Vertical Wheel** is on by default. Scroll once and check the event type in the MX menu. If it says Smooth, try **Include Smooth Wheels**. Horizontal scrolling, phased events and momentum are left alone.
 
-Filtering applies to matching input from any device, including local mice and potentially unphased trackpad events. MX Relay does not identify a specific mouse or detect which Mac owns the pointer. It processes events locally without a network service. Pause or quit from the menu to restore normal input.
+Automatic handoff is a heuristic. Matching local input, including unphased trackpad events, may still be affected. It processes events locally without a network service. Pause or quit from the menu to restore normal input.
 
 ## Build and test
 

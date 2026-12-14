@@ -14,7 +14,7 @@ if CommandLine.arguments.contains("--test") {
     print("Gesture, scroll filter and binding checks passed")
     exit(0)
 }
-defaults.register(defaults:["gestures":true,"freeze":true,"reverse":true,"threshold":100,
+defaults.register(defaults:["automatic":true,"gestures":true,"freeze":true,"reverse":true,"threshold":100,
                             "left":"right","right":"left","up":"up","down":"down"])
 class Relay: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let item = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
@@ -24,6 +24,7 @@ class Relay: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.toolTip = "MX Relay"
         menu.delegate = self
         item.menu = menu
+        monitorRouting()
         install()
         if tap == nil {
             let alert = NSAlert()
@@ -49,6 +50,12 @@ class Relay: NSObject, NSApplicationDelegate, NSMenuDelegate {
         m.removeAllItems()
         add(m,"MX Relay · " + (tap == nil ? "Permission needed" : defaults.bool(forKey:"paused") ? "Paused":"Active"))
         if tap == nil { add(m,"Open Accessibility…","access"); add(m,"Retry Connection","retry") }
+        let auto = defaults.bool(forKey:"automatic")
+        add(m,"Automatic Handoff","automatic",auto)
+        if auto {
+            add(m,routing.mouse.rawValue)
+            add(m,routing.mouse == .absent ? "Receiving · Mouse filters enabled" : "Only identified Universal Control input")
+        }
         add(m,"Pause MX Relay","paused",defaults.bool(forKey:"paused"))
         m.addItem(.separator())
         add(m,"Reverse Vertical Wheel","reverse",defaults.bool(forKey:"reverse"))

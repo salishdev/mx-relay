@@ -12,13 +12,13 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>local.mxrelay.receiver</string>
 <key>CFBundleName</key><string>MX Relay</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>0.1</string>
+<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>0.2.1</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
-swiftc -module-cache-path "$tmp/modules" App/Bindings.swift App/Input.swift Tests/main.swift -o "$tmp/wheel-tests"
+swiftc -module-cache-path "$tmp/modules" App/Bindings.swift App/Input.swift App/Routing.swift Tests/main.swift -o "$tmp/wheel-tests"
 "$tmp/wheel-tests"
 for arch in arm64 x86_64; do
   swiftc -O -target "$arch-apple-macosx13.0" -module-cache-path "$tmp/modules" App/*.swift -o "$tmp/$arch"
