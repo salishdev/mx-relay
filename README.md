@@ -17,9 +17,25 @@ MX Relay accepts events attributed to Apple's Universal Control process. For eve
 
 This fallback works best when a single receiver moves between Macs. A parked receiver or another mouse can keep filtering off. If the MX menu shows a local mouse while you are receiving input, disable **Automatic Handoff** on that Mac to restore the original always-on filtering. Conversely, a device that does not register as a physical mouse can still have its scrolling reversed. The MX menu shows the last vertical scroll source and whether it was reversed.
 
+## Mouse buttons
+
+Open **MX → Mouse Buttons** on the receiving Mac. Each button can pass through unchanged, send Back or Forward, act as a middle click, trigger Look Up, run a gesture action or do nothing. Button mappings work with gestures turned off.
+
+| MX Master 4 button | Quartz number | Default |
+| --- | --- | --- |
+| Wheel click | 2 | Pass through (native middle click and drag) |
+| Back | 3 | Command-[ |
+| Forward | 4 | Command-] |
+| Gesture button (the small button in front of Back and Forward) | 5 | Look Up (Control-Command-D) |
+| Thumb pad (haptic sense panel) | 6 | Gestures |
+
+Extra buttons appear when pressed and stay listed once configured. The thumb pad is reserved for gestures.
+
+The Mode Shift button below the wheel can't be mapped. When the pointer leaves the Mac running Logi Options+, Options+ releases it and the mouse uses it to switch the wheel between ratchet and free-spin, so the receiving Mac gets no event. See the [Mode Shift investigation](docs/mode-shift.md).
+
 ## Gestures
 
-Hold the thumb button and move the mouse. Universal Control forwards this button as Quartz button 6 on the tested MX Master 4. MX Relay reads the receiving Mac’s Mission Control arrow shortcuts and triggers one action per press.
+Hold the thumb pad and move the mouse. Universal Control forwards it as Quartz button 6 on the tested MX Master 4. MX Relay reads the receiving Mac’s Mission Control arrow shortcuts and triggers one action per press.
 
 | Swipe | Default action |
 | --- | --- |
@@ -47,6 +63,6 @@ Install Xcode Command Line Tools on macOS, then run the following from the check
 open "MX Relay.app"
 ```
 
-The build produces an ad hoc signed universal app and ZIP. It runs gesture, shortcut and synthetic scroll checks without sending input. For a manual check, try all four gestures across two Spaces, verify vertical and horizontal scrolling, then pause and compare.
+The build produces an ad hoc signed universal app and ZIP. It runs gesture, shortcut, button and synthetic scroll checks without sending input. For a manual check, try all four gestures across two Spaces, verify vertical and horizontal scrolling, then pause and compare.
 
 Maintainers can run `./release.sh` after building to sign, notarize, staple and validate the release using the configured Developer ID and Keychain profile. The distribution archive is `MX-Relay-notarized.zip`.

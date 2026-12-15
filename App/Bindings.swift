@@ -15,9 +15,17 @@ func binding(_ name: String, _ table: [String:Any]) -> CGEventFlags? {
           p[2] >= 0 else { return nil }
     return CGEventFlags(rawValue:UInt64(p[2]))
 }
+func shortcut(_ name: String) -> (CGKeyCode, CGEventFlags)? {
+    if name == "lookup" { return (2, [.maskControl,.maskCommand]) } // Control-Command-D
+    // Command-[ and Command-] in browsers and Finder.
+    if name == "back" { return (33, .maskCommand) }
+    if name == "forward" { return (30, .maskCommand) }
+    guard let key = codes[name], let flags = binding(name,prefs) else { return nil }
+    return (key, flags)
+}
 func post(_ name: String) {
-    guard let flags = binding(name,prefs) else { print("Skipped \(name)"); return }
-    guard let key = codes[name], let src = CGEventSource(stateID:.hidSystemState),
+    guard let (key, flags) = shortcut(name) else { print("Skipped \(name)"); return }
+    guard let src = CGEventSource(stateID:.hidSystemState),
           let down = CGEvent(keyboardEventSource:src,virtualKey:key,keyDown:true),
           let up = CGEvent(keyboardEventSource:src,virtualKey:key,keyDown:false)
     else { print("Could not create shortcut"); return }

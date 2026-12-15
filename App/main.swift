@@ -65,7 +65,26 @@ class Relay: NSObject, NSApplicationDelegate, NSMenuDelegate {
             add(m,"\(lastWheel) · \(source)")
         } else { add(m,lastWheel) }
         m.addItem(.separator())
-        add(m,"Button 6 Gestures","gestures",defaults.bool(forKey:"gestures"))
+        let buttons = NSMenu()
+        add(m,"Mouse Buttons").submenu = buttons
+        if let lastButton { add(buttons,"Last button · \(lastButton)") }
+        var numbers = Set(buttonNames.keys)
+        if let lastButton { numbers.insert(lastButton) }
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("button") {
+            if let number = Int64(key.dropFirst(6)), number >= 2 { numbers.insert(number) }
+        }
+        numbers.remove(swipeButton)
+        for number in numbers.sorted() {
+            let value = buttonAction(number)
+            let sub = NSMenu()
+            let name = buttonNames[number] ?? "Extra"
+            let label = buttonLabels[buttonActions.firstIndex(of:value) ?? 0]
+            add(buttons,"\(name) (\(number)) · \(label)").submenu = sub
+            for (title,key) in zip(buttonLabels,buttonActions) {
+                add(sub,title,"button\(number):\(key)",key == value)
+            }
+        }
+        add(m,"Thumb Pad Gestures","gestures",defaults.bool(forKey:"gestures"))
         add(m,"Hold Pointer Still","freeze",defaults.bool(forKey:"freeze"))
         let sensitivity = NSMenu()
         add(m,"Gesture Threshold").submenu = sensitivity

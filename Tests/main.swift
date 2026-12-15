@@ -61,3 +61,47 @@ checkPointer(freeze:false,drag:true)
 checkPointer(freeze:true,drag:false)
 checkPointer(freeze:true,drag:true,expired:true)
 print("Pointer restore, pass-through, click and timeout checks passed")
+
+defaults.register(defaults:["gestures":false])
+var performed = [String]()
+func button(_ number:Int64, _ type:CGEventType) -> Int64? {
+    let event = CGEvent(source:nil)!
+    event.type = type
+    event.setIntegerValueField(.mouseEventButtonNumber,value:number)
+    guard handle(type,event,perform:{ performed.append($0) }) != nil else { return nil }
+    return event.getIntegerValueField(.mouseEventButtonNumber)
+}
+let sequence: [CGEventType] = [.otherMouseDown,.otherMouseDragged,.otherMouseUp]
+for number: Int64 in [3,4,5] {
+    for type in sequence { precondition(button(number,type) == nil) }
+}
+precondition(performed == ["back","forward","lookup"])
+for (name,code) in [("back",33),("forward",30)] {
+    let shortcutKey = shortcut(name)!
+    precondition(shortcutKey.0 == code && shortcutKey.1 == .maskCommand)
+}
+let lookup = shortcut("lookup")!
+precondition(lookup.0 == 2 && lookup.1 == [.maskControl,.maskCommand])
+for number: Int64 in [2,7] {
+    for type in sequence { precondition(button(number,type) == number) }
+}
+precondition(lastButton == 7)
+defaults.register(defaults:["button5":"middle","button2":"up","button7":"off"])
+precondition(button(5,.otherMouseDown) == 2)
+defaults.register(defaults:["paused":true])
+precondition(button(5,.otherMouseDragged) == 2 && button(5,.otherMouseUp) == 2)
+for type in sequence { precondition(button(3,type) == 3) }
+defaults.register(defaults:["paused":false])
+routing.mouse = .local
+for type in sequence { precondition(button(4,type) == 4) }
+routing.mouse = .absent
+for type in sequence {
+    precondition(button(2,type) == nil)
+    precondition(button(7,type) == nil)
+}
+precondition(performed == ["back","forward","lookup","up"])
+// The thumb pad (6) runs swipes only: a saved action for it is ignored.
+defaults.register(defaults:["button6":"lookup"])
+for type in sequence { precondition(button(6,type) == 6) }
+precondition(performed == ["back","forward","lookup","up"])
+print("Navigation, middle click, extra button, pause and routing checks passed")
