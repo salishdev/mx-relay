@@ -4,6 +4,8 @@ Use MX Master 4 gestures and reverse vertical wheel scrolling on the Mac you con
 
 ## Install
 
+With Homebrew: `brew install --cask salishdev/tap/mx-relay`, then continue from step 3.
+
 1. On the receiving Mac running macOS 13 or later, download **MX-Relay-notarized.zip** from [Releases](https://github.com/salishdev/mx-relay/releases).
 2. Unzip it, move **MX Relay.app** to Applications and open it.
 3. Allow MX Relay under **System Settings → Privacy & Security → Accessibility**. If needed, enable Input Monitoring too. Quit and reopen the app.
@@ -65,4 +67,4 @@ open "MX Relay.app"
 
 The build produces an ad hoc signed universal app and ZIP. It runs gesture, shortcut, button and synthetic scroll checks without sending input. For a manual check, try all four gestures across two Spaces, verify vertical and horizontal scrolling, then pause and compare.
 
-Maintainers can run `./release.sh` after building to sign, notarize, staple and validate the release using the configured Developer ID and Keychain profile. The distribution archive is `MX-Relay-notarized.zip`.
+Maintainers can run `./release.sh` after building to sign, notarize, staple and validate the release using the configured Developer ID and Keychain profile. The distribution archive is `MX-Relay-notarized.zip`. Then `./publish.sh NOTES.md` creates the GitHub release from it and points the Homebrew cask in [salishdev/homebrew-tap](https://github.com/salishdev/homebrew-tap) at the new version. Bump `CFBundleShortVersionString` in `build.sh` first. Try `--dry-run` to see the cask change without publishing anything.
